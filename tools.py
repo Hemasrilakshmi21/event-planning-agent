@@ -1,12 +1,14 @@
 
-import os
 import json
+import os
 import re
 import smtplib
 from email.message import EmailMessage
 from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
 from database import get_events_on_date
+import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 # Use Indian Standard Time, regardless of Railway's server timezone.
 india_tz = ZoneInfo("Asia/Kolkata")
@@ -203,6 +205,14 @@ def gmail_tool(recipients, event_plan):
 
     sender = os.getenv("GMAIL_ADDRESS")
     app_password = os.getenv("GMAIL_APP_PASSWORD")
+    if not sender or not app_password:
+        try:
+            sender = sender or st.secrets.get("GMAIL_ADDRESS")
+            app_password = (
+                app_password or st.secrets.get("GMAIL_APP_PASSWORD")
+            )
+        except StreamlitSecretNotFoundError:
+            pass
 
     if not sender or not app_password:
         raise RuntimeError(
