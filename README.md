@@ -68,8 +68,9 @@ Sending is explicit and does not happen automatically when a plan is created.
 To enable Gmail:
 1. Enable 2-Step Verification on the sending Google account.
 2. Create a Google App Password for this application.
-3. Set `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` in the environment (or in
-   the deployment's secret configuration). Do not use your normal Gmail
+3. Set `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` as environment variables
+   locally. On Streamlit Community Cloud, add them in the app's
+   **Settings > Secrets** as TOML values. Do not use your normal Gmail
    password or commit the app password.
 
 ## Guardrails
