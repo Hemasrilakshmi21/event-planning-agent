@@ -34,7 +34,10 @@ class GmailToolTests(unittest.TestCase):
             ],
         }
 
-    @patch.dict(os.environ, {}, clear=True)
+    @patch.dict(
+        os.environ,
+        {"GMAIL_ADDRESS": "", "GMAIL_APP_PASSWORD": ""},
+    )
     def test_requires_gmail_configuration(self):
         with self.assertRaisesRegex(RuntimeError, "Gmail is not configured"):
             gmail_tool("student@example.com", self.event_plan)
@@ -76,6 +79,26 @@ class GmailToolTests(unittest.TestCase):
         self.assertIn("Registration", body)
         self.assertIn("Confirm venue", body)
         self.assertEqual(result["sent"], 2)
+
+    @patch("tools.st.secrets", {
+        "GMAIL_ADDRESS": "organizer@gmail.com",
+        "GMAIL_APP_PASSWORD": "test-app-password",
+    })
+    @patch.dict(os.environ, {}, clear=True)
+    @patch("tools.smtplib.SMTP_SSL")
+    def test_reads_gmail_configuration_from_streamlit_secrets(
+        self,
+        smtp_ssl,
+    ):
+        smtp = smtp_ssl.return_value.__enter__.return_value
+        smtp.send_message.return_value = {}
+
+        gmail_tool("student@example.com", self.event_plan)
+
+        smtp.login.assert_called_once_with(
+            "organizer@gmail.com",
+            "test-app-password",
+        )
 
     @patch("tools.smtplib.SMTP_SSL")
     def test_rejects_invalid_addresses_before_connecting(self, smtp_ssl):
